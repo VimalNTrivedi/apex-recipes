@@ -1,0 +1,13 @@
+image: salesforce/cli:latest-full # The official Salesforce CLI Docker image
+
+pipelines:
+  # This pipeline runs on every push to any branch
+  default:
+    - step:
+        name: 🔑 Salesforce JWT Authentication
+        script:
+          # 1. Authorize the CI/CD user using the secured variables
+          - sf org:login:jwt --client-id $SF_CLIENT_ID --username $SF_USERNAME --jwt-key-file /opt/atlassian/pipeline/agent/server.key --instance-url https://login.salesforce.com --alias ci-target
+          
+          # 2. Add verification step to ensure login worked
+          - sf org:display -o ci-target
